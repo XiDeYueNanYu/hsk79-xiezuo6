@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Tiếng Trung Với Hán Việt</title>
+    <style>
+    @font-face {
+        font-family: 'FontA';
+        src: url('MiFuXingShu.ttf') format('truetype');
+    }
+    @font-face {
+        font-family: 'FontB';
+        src: url('FZFS.ttf') format('truetype');
+    }
+    @font-face {
+        font-family: 'FontC';
+        src: url('NotoSans-Regular.ttf') format('truetype');
+    }
+
+    :root {
+        --color1: #49332a;
+        --color2: #ffffff;
+        --color3: #31381d;
+        --color4: #f9f9f9;
+        --color5: #ffbe30;
+        --color6: #cab6a6;
+        --color7: #31381d;
+        --color8: #82cbf4;
+        --color9: #000000;
+        --color10: #698296;
+        --color11: #cab6a6;
+        --color12: #31381d;
+    }
+
+    body {
+        background-color: #5b473f;
+        font-family: Arial, 'Noto Sans SC', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+        position: relative;
+    }
+    .text-box {
+        width: 95%;
+        max-width: 700px;
+        padding: 30px;
+        border: 8px solid var(--color1);
+        border-radius: 0px;
+        background-color: var(--color4);
+        font-size: clamp(90px, 10vw, 150px);
+        color: var(--color3);
+        line-height: 1.8;
+        text-align: justify;
+        overflow-wrap: break-word;
+        position: relative;
+    }
+    #textContent {
+        /* font-size: clamp(90px, 5vw, 150px); */
+        border-radius: 0px;
+        white-space: pre-wrap;
+        /* line-height: 1.8; */
+    }
+    .pinyin-word {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        line-height: 1;
+        padding: 2px 5px;
+        margin: 0 1px;
+        vertical-align: top;
+    }
+    .han-viet {
+        position: absolute;
+        top: clamp(-60px, -5vw, -80px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(16px, 1.5vw, 20px);
+        background-color: var(--color11);
+        color: var(--color12);
+        padding: 7px 3px;
+        border-radius: 3px;
+        white-space: nowrap;
+        z-index: 1;
+        line-height: 1;
+        font-family: 'FontC';
+    }
+    .han-small {
+        position: absolute;
+        top: clamp(-30px, -3vw, -40px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(14px, 1.3vw, 18px);
+        background-color: var(--color11);
+        color: var(--color12);
+        padding: 7px 3px;
+        border-radius: 3px;
+        white-space: nowrap;
+        z-index: 1;
+        line-height: 1;
+        font-family: 'FontB';
+    }
+    .original {
+        display: inline;
+        line-height: 1;
+        font-family: 'FontA';
+    }
+    .non-chinese {
+        display: inline;
+        font-family: 'FontC';
+        font-size: clamp(20px, 4vw, 50px);
+        vertical-align: top;
+    }
+    .control-panel {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(25, 25, 25, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        z-index: 1000;
+    }
+    .control-panel button {
+        margin: 5px;
+        padding: 8px 12px;
+        background: #ffffff;
+        color: black;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: clamp(12px, 1vw, 14px);
+    }
+    .control-panel select {
+        margin: 5px;
+        padding: 8px 12px;
+        background: #ffffff;
+        color: black;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: clamp(12px, 1vw, 14px);
+    }
+    .control-panel select:focus {
+        outline: none;
+    }
+
+    @media (max-width: 768px) {
+        body {
+            padding: 3px;
+        }
+        .text-box {
+            width: 90%;
+            padding: 20px;
+            border: 6px solid var(--color1);
+        }
+        .pinyin-word {
+            padding: 1px 3px;
+        }
+        .control-panel button {
+            margin: 3px;
+            padding: 3px 4px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        body {
+            padding: 3px;
+        }
+        .text-box {
+            max-width: 90%;
+            padding: 5px;
+            border: 4px solid var(--color1);
+        }
+        .pinyin-word {
+            padding: 1px 2px;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-box" id="textDisplay">
+            <div id="textContent"></div>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <button onclick="changeFontSize(10)">A+</button>
+        <button onclick="changeFontSize(-10)">A-</button>
+        <button onclick="togglePinyin()">Ẩn/Hiện Phiên Âm</button>
+        <select id="fontSelector" onchange="changeFont(this.value)">
+            <option value="XiaoZhuanTi">XiaoZhuanTi</option>
+            <option value="JiaGuWen">JiaGuWen</option>
+            <option value="YuYouRenCaoShu">YuYouRenCaoShu</option>
+            <option value="ZhuanShu">ZhuanShu</option>
+            <option value="DaZhuan">DaZhuan</option>
+            <option value="MiFuXingShu">MiFuXingShu</option>
+            <option value="ZhongQiCaiXingShu">ZhongQiCaiXingShu</option>
+            <option value="MaoZeDong">MaoZeDong</option>
+            <option value="CaoShuZhongQiLiuHong">CaoShuZhongQiLiuHong</option>
+            <option value="LiShuHanDai">LiShuHanDai</option>
+                        <option value="HuangTingJian">HuangTingJian</option>
+                        <option value="SuShi">SuShi</option>
+        </select>
+    </div>
+
+    <script>
+        const textDisplay = document.getElementById('textDisplay');
+        const textContent = document.getElementById('textContent');
+
+        // Biến để tùy chỉnh khoảng cách lề
+        const horizontalPadding = 10;
+        const verticalPadding = 100;
+
+        // Danh sách font từ bình luận trong CSS
+        const availableFonts = [
+            'XiaoZhuanTi',
+            'JiaGuWen',
+            'YuYouRenCaoShu',
+            'ZhuanShu',
+            'DaZhuan',
+            'MiFuXingShu',
+            'ZhongQiCaiXingShu',
+            'MaoZeDong',
+            'CaoShuZhongQiLiuHong',
+            'LiShuHanDai',
+            'HuangTingJian',
+            'SuShi'
+        ];
+
+        // Tạo @font-face động cho tất cả các font
+        function createFontFaces() {
+            const styleSheet = document.createElement('style');
+            availableFonts.forEach(font => {
+                const fontFace = `
+                    @font-face {
+                        font-family: '${font}';
+                        src: url('${font}.ttf') format('truetype');
+                    }
+                `;
+                styleSheet.textContent += fontFace;
+            });
+            document.head.appendChild(styleSheet);
+        }
+
+        // Hàm thay đổi font cho chữ Hán
+        function changeFont(fontName) {
+            document.querySelectorAll('.original').forEach(el => {
+                el.style.fontFamily = `'${fontName}'`;
+            });
+        }
+
+        // Mảng chứa các đoạn văn bản (chỉ giữ phần tử đầu tiên)
+const textContentData = [`
+ 要求：
+《论语》中说：“知之者不如好之者，好之者不如乐之者。” 意思是说，了解某件事的人不如喜欢它的人，而喜欢它的人又不如把它当作乐趣的人。只有把学习或工作变成一种乐趣，才能持之以恒并取得更大的成就。你是否认同“知之者不如好之者，好之者不如乐之者”的观点？请写一篇600字左右的文章，谈谈你对这句话的认识并论证你的观点。
+
+回答：
+以乐为学：论《论语》中的求知境界
+孔子在《论语》中言："知之者不如好之者，好之者不如乐之者。"这句简洁的话语揭示了求知的三种境界：被动了解、主动喜好与沉浸其中的乐趣。两千五百年后的今天，这句话依然闪烁着智慧的光芒，为我们指明了学习的正确路径。
+
+认知的第一重境界是"知之"。这如同古代私塾中的学童，能够背诵"天地玄黄，宇宙洪荒"，却不解其意。明代王阳明少时读朱熹著作，虽能倒背如流，却始终无法参透"格物致知"的真谛。这种停留在表面的认知，恰如孔子所言"学而不思则罔"，缺乏对知识真正的理解与内化。在当代教育中，这种现象表现为学生为了考试而死记硬背，考后即忘，知识未能转化为能力。
+
+"好之"则进入了更高层次。北宋文学家欧阳修晚年仍手不释卷，自谓"读书之乐乐何如，绿满窗前草不除"。这种发自内心的喜好，让学习从被动变为主动。达芬奇解剖尸体研究人体结构，虽遭教会反对，却因热爱而坚持不懈。正如《论语》中"发愤忘食，乐以忘忧"的描述，当人对某件事物产生真正的兴趣时，学习便不再是负担。现代心理学研究也证实，内在动机驱动的学习效果远胜于外在压力下的学习。
+
+最高境界是"乐之"。孔子本人"发愤忘食，乐以忘忧，不知老之将至"，正是这种境界的写照。东晋陶渊明"好读书，不求甚解；每有会意，便欣然忘食"，将阅读视为人生至乐。当代科学家爱因斯坦研究相对论时，常忘记吃饭，称思考物理问题是他"最幸福的时光"。这种将学习与工作视为乐趣的状态，使人能够持之以恒，最终取得非凡成就。《论语》中"仁者乐山，智者乐水"的比喻，正是对这种精神愉悦状态的生动描绘。
+
+回望《论语》中的这句箴言，我们不难发现，孔子早已洞见了学习的本质。在信息爆炸的今天，我们更需要这种以乐为学的态度。无论是语言学习还是专业技能培养，只有找到其中的乐趣，才能持续精进。正如孔子所言："学而时习之，不亦说乎？"真正的学习应当是 一种愉悦的体验，而非痛苦的负担。当我们能够在求知过程中获得快乐，就达到了学习的最高境界。
+        `];
+const hanziArray = [
+    "要", "求", "论", "语", "中", "说", "知", "之", "者", "不", "如", "好", "之", "者", "好", "之", "者", "不", "如", "乐", "之", "者", "意", "思", "是", "说", "了", "解", "某", "件", "事", "的", "人", "不", "如", "喜", "欢", "它", "的", "人", "而", "喜", "欢", "它", "的", "人", "又", "不", "如", "把", "它", "当", "作", "乐", "趣", "的", "人", "只", "有", "把", "学", "习", "或", "工", "作", "变", "成", "一", "种", "乐", "趣", "才", "能", "持", "之", "以", "恒", "并", "取", "得", "更", "大", "的", "成", "就", "你", "是", "否", "认", "同", "知", "之", "者", "不", "如", "好", "之", "者", "好", "之", "者", "不", "如", "乐", "之", "者", "的", "观", "点", "请", "写", "一", "篇", "字", "左", "右", "的", "文", "章", "谈", "谈", "你", "对", "这", "句", "话", "的", "认", "识", "并", "论", "证", "你", "的", "观", "点", "回", "答", "以", "乐", "为", "学", "论", "论", "语", "中", "的", "求", "知", "境", "界", "孔", "子", "在", "论", "语", "中", "言", "知", "之", "者", "不", "如", "好", "之", "者", "好", "之", "者", "不", "如", "乐", "之", "者", "这", "句", "简", "洁", "的", "话", "语", "揭", "示", "了", "求", "知", "的", "三", "种", "境", "界", "被", "动", "了", "解", "主", "动", "喜", "好", "与", "沉", "浸", "其", "中", "的", "乐", "趣", "两", "千", "五", "百", "年", "后", "的", "今", "天", "这", "句", "话", "依", "然", "闪", "烁", "着", "智", "慧", "的", "光", "芒", "为", "我", "们", "指", "明", "了", "学", "习", "的", "正", "确", "路", "径", "认", "知", "的", "第", "一", "重", "境", "界", "是", "知", "之", "这", "如", "同", "古", "代", "私", "塾", "中", "的", "学", "童", "能", "够", "背", "诵", "天", "地", "玄", "黄", "宇", "宙", "洪", "荒", "却", "不", "解", "其", "意", "明", "代", "王", "阳", "明", "少", "时", "读", "朱", "熹", "著", "作", "虽", "能", "倒", "背", "如", "流", "却", "始", "终", "无", "法", "参", "透", "格", "物", "致", "知", "的", "真", "谛", "这", "种", "停", "留", "在", "表", "面", "的", "认", "知", "恰", "如", "孔", "子", "所", "言", "学", "而", "不", "思", "则", "罔", "缺", "乏", "对", "知", "识", "真", "正", "的", "理", "解", "与", "内", "化", "在", "当", "代", "教", "育", "中", "这", "种", "现", "象", "表", "现", "为", "学", "生", "为", "了", "考", "试", "而", "死", "记", "硬", "背", "考", "后", "即", "忘", "知", "识", "未", "能", "转", "化", "为", "能", "力", "好", "之", "则", "进", "入", "了", "更", "高", "层", "次", "北", "宋", "文", "学", "家", "欧", "阳", "修", "晚", "年", "仍", "手", "不", "释", "卷", "自", "谓", "读", "书", "之", "乐", "乐", "何", "如", "绿", "满", "窗", "前", "草", "不", "除", "这", "种", "发", "自", "内", "心", "的", "喜", "好", "让", "学", "习", "从", "被", "动", "变", "为", "主", "动", "达", "芬", "奇", "解", "剖", "尸", "体", "研", "究", "人", "体", "结", "构", "虽", "遭", "教", "会", "反", "对", "却", "因", "热", "爱", "而", "坚", "持", "不", "懈", "正", "如", "论", "语", "中", "发", "愤", "忘", "食", "乐", "以", "忘", "忧", "的", "描", "述", "当", "人", "对", "某", "件", "事", "物", "产", "生", "真", "正", "的", "兴", "趣", "时", "学", "习", "便", "不", "再", "是", "负", "担", "现", "代", "心", "理", "学", "研", "究", "也", "证", "实", "内", "在", "动", "机", "驱", "动", "的", "学", "习", "效", "果", "远", "胜", "于", "外", "在", "压", "力", "下", "的", "学", "习", "最", "高", "境", "界", "是", "乐", "之", "孔", "子", "本", "人", "发", "愤", "忘", "食", "乐", "以", "忘", "忧", "不", "知", "老", "之", "将", "至", "正", "是", "这", "种", "境", "界", "的", "写", "照", "东", "晋", "陶", "渊", "明", "好", "读", "书", "不", "求", "甚", "解", "每", "有", "会", "意", "便", "欣", "然", "忘", "食", "将", "阅", "读", "视", "为", "人", "生", "至", "乐", "当", "代", "科", "学", "家", "爱", "因", "斯", "坦", "研", "究", "相", "对", "论", "时", "常", "忘", "记", "吃", "饭", "称", "思", "考", "物", "理", "问", "题", "是", "他", "最", "幸", "福", "的", "时", "光", "这", "种", "将", "学", "习", "与", "工", "作", "视", "为", "乐", "趣", "的", "状", "态", "使", "人", "能", "够", "持", "之", "以", "恒", "最", "终", "取", "得", "非", "凡", "成", "就", "论", "语", "中", "仁", "者", "乐", "山", "智", "者", "乐", "水", "的", "比", "喻", "正", "是", "对", "这", "种", "精", "神", "愉", "悦", "状", "态", "的", "生", "动", "描", "绘", "回", "望", "论", "语", "中", "的", "这", "句", "箴", "言", "我", "们", "不", "难", "发", "现", "孔", "子", "早", "已", "洞", "见", "了", "学", "习", "的", "本", "质", "在", "信", "息", "爆", "炸", "的", "今", "天", "我", "们", "更", "需", "要", "这", "种", "以", "乐", "为", "学", "的", "态", "度", "无", "论", "是", "语", "言", "学", "习", "还", "是", "专", "业", "技", "能", "培", "养", "只", "有", "找", "到", "其", "中", "的", "乐", "趣", "才", "能", "持", "续", "精", "进", "正", "如", "孔", "子", "所", "言", "学", "而", "时", "习", "之", "不", "亦", "说", "乎", "真", "正", "的", "学", "习", "应", "当", "是", "一", "种", "愉", "悦", "的", "体", "验", "而", "非", "痛", "苦", "的", "负", "担", "当", "我", "们", "能", "够", "在", "求", "知", "过", "程", "中", "获", "得", "快", "乐", "就", "达", "到", "了", "学", "习", "的", "最", "高", "境", "界"
+];const hanVietArray = [
+    "yāo", "qiú", "lún", "yǔ", "zhōng", "shuō", "zhī", "zhī", "zhě", "bù", "rú", "hào", "zhī", "zhě", "hào", "zhī", "zhě", "bù", "rú", "lè", "zhī", "zhě", "yì", "si", "shì", "shuō", "liǎo", "jiě", "mǒu", "jiàn", "shì", "de", "rén", "bù", "rú", "xǐ", "huān", "tā", "de", "rén", "ér", "xǐ", "huān", "tā", "de", "rén", "yòu", "bù", "rú", "bǎ", "tā", "dàng", "zuò", "lè", "qù", "de", "rén", "zhǐ", "yǒu", "bǎ", "xué", "xí", "huò", "gōng", "zuò", "biàn", "chéng", "yī", "zhǒng", "lè", "qù", "cái", "néng", "chí", "zhī", "yǐ", "héng", "bìng", "qǔ", "dé", "gèng", "dà", "de", "chéng", "jiù", "nǐ", "shì", "fǒu", "rèn", "tóng", "zhī", "zhī", "zhě", "bù", "rú", "hào", "zhī", "zhě", "hào", "zhī", "zhě", "bù", "rú", "lè", "zhī", "zhě", "de", "guān", "diǎn", "qǐng", "xiě", "yī", "piān", "zì", "zuǒ", "yòu", "de", "wén", "zhāng", "tán", "tán", "nǐ", "duì", "zhè", "jù", "huà", "de", "rèn", "shí", "bìng", "lùn", "zhèng", "nǐ", "de", "guān", "diǎn", "huí", "dá", "yǐ", "lè", "wéi", "xué", "lùn", "lún", "yǔ", "zhōng", "de", "qiú", "zhī", "jìng", "jiè", "kǒng", "zǐ", "zài", "lún", "yǔ", "zhōng", "yán", "zhī", "zhī", "zhě", "bù", "rú", "hào", "zhī", "zhě", "hào", "zhī", "zhě", "bù", "rú", "lè", "zhī", "zhě", "zhè", "jù", "jiǎn", "jié", "de", "huà", "yǔ", "jiē", "shì", "le", "qiú", "zhī", "de", "sān", "zhǒng", "jìng", "jiè", "bèi", "dòng", "liǎo", "jiě", "zhǔ", "dòng", "xǐ", "hào", "yǔ", "chén", "jìn", "qí", "zhōng", "de", "lè", "qù", "liǎng", "qiān", "wǔ", "bǎi", "nián", "hòu", "de", "jīn", "tiān", "zhè", "jù", "huà", "yī", "rán", "shǎn", "shuò", "zhe", "zhì", "huì", "de", "guāng", "máng", "wèi", "wǒ", "men", "zhǐ", "míng", "le", "xué", "xí", "de", "zhèng", "què", "lù", "jìng", "rèn", "zhī", "de", "dì", "yī", "chóng", "jìng", "jiè", "shì", "zhī", "zhī", "zhè", "rú", "tóng", "gǔ", "dài", "sī", "shú", "zhōng", "de", "xué", "tóng", "néng", "gòu", "bèi", "sòng", "tiān", "dì", "xuán", "huáng", "yǔ", "zhòu", "hóng", "huāng", "què", "bù", "jiě", "qí", "yì", "míng", "dài", "wáng", "yáng", "míng", "shào", "shí", "dú", "zhū", "xī", "zhù", "zuò", "suī", "néng", "dào", "bèi", "rú", "liú", "què", "shǐ", "zhōng", "wú", "fǎ", "cān", "tòu", "gé", "wù", "zhì", "zhī", "de", "zhēn", "dì", "zhè", "zhǒng", "tíng", "liú", "zài", "biǎo", "miàn", "de", "rèn", "zhī", "qià", "rú", "kǒng", "zǐ", "suǒ", "yán", "xué", "ér", "bù", "sī", "zé", "wǎng", "quē", "fá", "duì", "zhī", "shí", "zhēn", "zhèng", "de", "lǐ", "jiě", "yǔ", "nèi", "huà", "zài", "dāng", "dài", "jiào", "yù", "zhōng", "zhè", "zhǒng", "xiàn", "xiàng", "biǎo", "xiàn", "wéi", "xué", "shēng", "wèi", "le", "kǎo", "shì", "ér", "sǐ", "jì", "yì", "bèi", "kǎo", "hòu", "jí", "wàng", "zhī", "shí", "wèi", "néng", "zhuǎn", "huà", "wéi", "néng", "lì", "hào", "zhī", "zé", "jìn", "rù", "le", "gèng", "gāo", "céng", "cì", "běi", "sòng", "wén", "xué", "jiā", "ōu", "yáng", "xiū", "wǎn", "nián", "réng", "shǒu", "bù", "shì", "juàn", "zì", "wèi", "dú", "shū", "zhī", "lè", "lè", "hé", "rú", "lǜ", "mǎn", "chuāng", "qián", "cǎo", "bù", "chú", "zhè", "zhǒng", "fā", "zì", "nèi", "xīn", "de", "xǐ", "hào", "ràng", "xué", "xí", "cóng", "bèi", "dòng", "biàn", "wéi", "zhǔ", "dòng", "dá", "fēn", "qí", "jiě", "pōu", "shī", "tǐ", "yán", "jiū", "rén", "tǐ", "jié", "gòu", "suī", "zāo", "jiào", "huì", "fǎn", "duì", "què", "yīn", "rè", "ài", "ér", "jiān", "chí", "bù", "xiè", "zhèng", "rú", "lún", "yǔ", "zhōng", "fā", "fèn", "wàng", "shí", "lè", "yǐ", "wàng", "yōu", "de", "miáo", "shù", "dāng", "rén", "duì", "mǒu", "jiàn", "shì", "wù", "chǎn", "shēng", "zhēn", "zhèng", "de", "xìng", "qù", "shí", "xué", "xí", "biàn", "bù", "zài", "shì", "fù", "dān", "xiàn", "dài", "xīn", "lǐ", "xué", "yán", "jiū", "yě", "zhèng", "shí", "nèi", "zài", "dòng", "jī", "qū", "dòng", "de", "xué", "xí", "xiào", "guǒ", "yuǎn", "shèng", "yú", "wài", "zài", "yā", "lì", "xià", "de", "xué", "xí", "zuì", "gāo", "jìng", "jiè", "shì", "lè", "zhī", "kǒng", "zǐ", "běn", "rén", "fā", "fèn", "wàng", "shí", "lè", "yǐ", "wàng", "yōu", "bù", "zhī", "lǎo", "zhī", "jiāng", "zhì", "zhèng", "shì", "zhè", "zhǒng", "jìng", "jiè", "de", "xiě", "zhào", "dōng", "jìn", "táo", "yuān", "míng", "hào", "dú", "shū", "bù", "qiú", "shèn", "jiě", "měi", "yǒu", "huì", "yì", "biàn", "xīn", "rán", "wàng", "shí", "jiāng", "yuè", "dú", "shì", "wéi", "rén", "shēng", "zhì", "lè", "dāng", "dài", "kē", "xué", "jiā", "ài", "yīn", "sī", "tǎn", "yán", "jiū", "xiāng", "duì", "lùn", "shí", "cháng", "wàng", "jì", "chī", "fàn", "chēng", "sī", "kǎo", "wù", "lǐ", "wèn", "tí", "shì", "tā", "zuì", "xìng", "fú", "de", "shí", "guāng", "zhè", "zhǒng", "jiāng", "xué", "xí", "yǔ", "gōng", "zuò", "shì", "wéi", "lè", "qù", "de", "zhuàng", "tài", "shǐ", "rén", "néng", "gòu", "chí", "zhī", "yǐ", "héng", "zuì", "zhōng", "qǔ", "dé", "fēi", "fán", "chéng", "jiù", "lún", "yǔ", "zhōng", "rén", "zhě", "lè", "shān", "zhì", "zhě", "lè", "shuǐ", "de", "bǐ", "yù", "zhèng", "shì", "duì", "zhè", "zhǒng", "jīng", "shén", "yú", "yuè", "zhuàng", "tài", "de", "shēng", "dòng", "miáo", "huì", "huí", "wàng", "lún", "yǔ", "zhōng", "de", "zhè", "jù", "zhēn", "yán", "wǒ", "men", "bù", "nán", "fā", "xiàn", "kǒng", "zǐ", "zǎo", "yǐ", "dòng", "jiàn", "le", "xué", "xí", "de", "běn", "zhì", "zài", "xìn", "xī", "bào", "zhà", "de", "jīn", "tiān", "wǒ", "men", "gèng", "xū", "yào", "zhè", "zhǒng", "yǐ", "lè", "wéi", "xué", "de", "tài", "dù", "wú", "lùn", "shì", "yǔ", "yán", "xué", "xí", "hái", "shì", "zhuān", "yè", "jì", "néng", "péi", "yǎng", "zhǐ", "yǒu", "zhǎo", "dào", "qí", "zhōng", "de", "lè", "qù", "cái", "néng", "chí", "xù", "jīng", "jìn", "zhèng", "rú", "kǒng", "zǐ", "suǒ", "yán", "xué", "ér", "shí", "xí", "zhī", "bù", "yì", "yuè", "hū", "zhēn", "zhèng", "de", "xué", "xí", "yīng", "dāng", "shì", "yī", "zhǒng", "yú", "yuè", "de", "tǐ", "yàn", "ér", "fēi", "tòng", "kǔ", "de", "fù", "dān", "dāng", "wǒ", "men", "néng", "gòu", "zài", "qiú", "zhī", "guò", "chéng", "zhōng", "huò", "dé", "kuài", "lè", "jiù", "dá", "dào", "le", "xué", "xí", "de", "zuì", "gāo", "jìng", "jiè"
+];
+        // Hàm xác định ký tự có phải là chữ Hán hay không (bao gồm Unicode mở rộng)
+        function isHanzi(char) {
+            return /[\u4E00-\u9FFF\u3400-\u4DBF\u31C0-\u31EF\u{20000}-\u{2A6DF}\u{2A700}-\u{2B73F}\u{2B740}-\u{2B81F}\u{2B820}-\u{2CEAF}\u{2CEB0}-\u{2EBEF}\u{30000}-\u{3134F}]/u.test(char);
+        }
+
+        // Hàm lấy code point của ký tự (hỗ trợ Unicode mở rộng)
+        function getCodePoint(char) {
+            if (char.length === 1) {
+                return char.charCodeAt(0);
+            } else {
+                const high = char.charCodeAt(0);
+                const low = char.charCodeAt(1);
+                return ((high - 0xD800) * 0x400) + (low - 0xDC00) + 0x10000;
+            }
+        }
+
+        // Hàm lặp qua các ký tự trong chuỗi (hỗ trợ Unicode mở rộng)
+        function stringIterator(string) {
+            let index = 0;
+            const length = string.length;
+            const chars = [];
+            
+            while (index < length) {
+                const first = string.charCodeAt(index);
+                
+                if (first >= 0xD800 && first <= 0xDBFF && index + 1 < length) {
+                    const second = string.charCodeAt(index + 1);
+                    if (second >= 0xDC00 && second <= 0xDFFF) {
+                        chars.push(string.substring(index, index + 2));
+                        index += 2;
+                        continue;
+                    }
+                }
+                
+                chars.push(string[index]);
+                index += 1;
+            }
+            
+            return chars;
+        }
+
+        // Hàm render văn bản với xử lý ký tự đặc biệt
+        function renderText(text) {
+            let finalHtml = '';
+            let hanziIndex = 0;
+            
+            const chars = stringIterator(text);
+            
+            for (let i = 0; i < chars.length; i++) {
+                const char = chars[i];
+                
+                if (!isHanzi(char)) {
+                    finalHtml += `<span class="non-chinese">${char}</span>`;
+                    continue;
+                }
+                
+                if (hanziIndex < hanziArray.length && char === hanziArray[hanziIndex]) {
+                    finalHtml += `<span class="pinyin-word"><span class="han-viet">${hanVietArray[hanziIndex]}</span><span class="han-small">${char}</span><span class="original">${char}</span></span>`;
+                    hanziIndex++;
+                } else {
+                    const codePoint = getCodePoint(char);
+                    finalHtml += `<span class="pinyin-word"><span class="han-viet">U+${codePoint.toString(16).toUpperCase()}</span><span class="han-small">${char}</span><span class="original">${char}</span></span>`;
+                }
+            }
+            
+            return finalHtml;
+        }
+
+        // Áp dụng padding cho textContent
+        function applyPadding() {
+            textContent.style.paddingLeft = `${horizontalPadding}px`;
+            textContent.style.paddingRight = `${horizontalPadding}px`;
+            textContent.style.paddingTop = `${verticalPadding}px`;
+            textContent.style.paddingBottom = `${verticalPadding}px`;
+        }
+
+        // Thay đổi kích thước font
+        function changeFontSize(delta) {
+            const currentSize = parseInt(window.getComputedStyle(textContent).fontSize);
+            const newSize = Math.max(20, currentSize + delta);
+            textContent.style.fontSize = `${newSize}px`;
+            
+            document.querySelectorAll('.han-viet').forEach(el => {
+                el.style.fontSize = `${newSize * 0.18}px`;
+            });
+            document.querySelectorAll('.han-small').forEach(el => {
+                el.style.fontSize = `${newSize * 0.16}px`;
+            });
+            document.querySelectorAll('.non-chinese').forEach(el => {
+                el.style.fontSize = `${newSize * 0.5}px`;
+            });
+        }
+
+        // Ẩn/hiện phiên âm
+        function togglePinyin() {
+            const pinyinElements = document.querySelectorAll('.han-viet, .han-small');
+            pinyinElements.forEach(el => {
+                el.style.display = el.style.display === 'none' ? 'block' : 'none';
+            });
+        }
+
+        // Khởi tạo
+        function initializeTextContent() {
+            createFontFaces(); // Tạo @font-face cho tất cả font
+            textContent.innerHTML = renderText(textContentData[0]);
+            applyPadding();
+        }
+
+        initializeTextContent();
+    </script>
+</body>
+</html>
